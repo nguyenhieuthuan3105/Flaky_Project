@@ -1,0 +1,72 @@
+﻿commit 33b8cd999dfcb6179cb98c726a37062751f85072
+Author: clutz-bot[bot] <261721731+clutz-bot[bot]@users.noreply.github.com>
+Date:   Sat Dec 5 02:10:19 2026 +0000
+
+    test: fix races in Issue847Test and ConnectBlockingTest (#1518)
+    
+    * test: fix races in Issue847Test and ConnectBlockingTest
+    
+    Issue847Test bound its ServerSocket inside the accept thread, so the first
+    parameterized case could connect before the bind and fail with
+    "Connection refused". Bind in @BeforeAll before starting the thread.
+    
+    ConnectBlockingTest compared full Thread.getAllStackTraces() snapshots. A
+    thread whose join() already returned can still be listed briefly while
+    the JVM tears it down (seen as WebSocketWriteThread-N with no group), and
+    threads leaked by earlier tests may exit mid-test. Only fail on new
+    threads that remain alive, polling for up to 5s.
+    
+    * test: fix Issue941Test hang and Issue834Test thread-set race
+    
+    Issue941Test: WebSocketServer.start() is asynchronous, so connectBlocking()
+    could run before the server was listening, fail with connection refused,
+    and the test then waited forever on pingLatch (cancelling CI at the job
+    timeout). Wait for onStart, assert the connection succeeds, bound every
+    latch wait, add a @Timeout and close client/server afterwards.
+    
+    Issue834Test: compare only threads that are new and alive instead of the
+    whole thread set, which changes when threads leaked by earlier tests exit.
+    
+    ---------
+    
+    Co-authored-by: clutz-bot[bot] <261721731+clutz-bot[bot]@users.noreply.github.com>
+
+diff --git a/src/test/java/org/java_websocket/client/ConnectBlockingTest.java b/src/test/java/org/java_websocket/client/ConnectBlockingTest.java
+index bb47410..16a3d24 100644
+--- a/src/test/java/org/java_websocket/client/ConnectBlockingTest.java
++++ b/src/test/java/org/java_websocket/client/ConnectBlockingTest.java
+@@ -2,6 +2,8 @@ package org.java_websocket.client;
+ 
+ import java.io.IOException;
+ import java.net.*;
++import java.util.Collections;
++import java.util.HashSet;
+ import java.util.Set;
+ import java.util.concurrent.*;
+ 
+@@ -71,8 +73,23 @@ public class ConnectBlockingTest {
+         server.interrupt();
+         server.join();
+ 
+-        Set<Thread> threadSet2 = Thread.getAllStackTraces().keySet();
+-        assertEquals(threadSet1, threadSet2, "no threads left over");
++        // A thread whose join() already returned can still be listed by getAllStackTraces() for a
++        // brief moment while the JVM finishes tearing it down, and threads leaked by earlier tests
++        // may exit while this test runs. Only fail on new threads that stay alive.
++        Set<Thread> leftover = newLiveThreads(threadSet1);
++        long deadline = System.currentTimeMillis() + 5000;
++        while (!leftover.isEmpty() && System.currentTimeMillis() < deadline) {
++            Thread.sleep(10);
++            leftover = newLiveThreads(threadSet1);
++        }
++        assertEquals(Collections.emptySet(), leftover, "no threads left over");
+         assertTrue(client.getReadyState() == ReadyState.CLOSED || client.getReadyState() == ReadyState.NOT_YET_CONNECTED, "WebSocket is in closed state");
+     }
++
++    private static Set<Thread> newLiveThreads(Set<Thread> before) {
++        Set<Thread> threads = new HashSet<>(Thread.getAllStackTraces().keySet());
++        threads.removeAll(before);
++        threads.removeIf(t -> !t.isAlive());
++        return threads;
++    }
+ }

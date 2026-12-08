@@ -1,0 +1,46 @@
+================================================================================
+TEST_ID          : AW_01
+PROJECT          : Java-WebSocket (SHA: 3b29042569e2a33c62599880ce396b2878889475 | JDK: 11)
+CATEGORY         : Async-Wait (mode: cpu_stress_core0_2)
+POLLUTER         : N/A (Non-Order-Dependent)
+VICTIM           : org.java_websocket.client.ConnectBlockingTest#test_ConnectBlockingCleanup
+IDLE_RESULT      : PASS 3/3, FAIL 0/3
+REPRO_RESULT     : PASS 0/5, FAIL 5/5 | avg=5.432s -> CONFIRMED ASYNC-WAIT (SHAKER TIMING-SENSITIVE)
+PR_GROUND_TRUTH  : https://github.com/TooTallNate/Java-WebSocket/pull/1518
+TIMESTAMP        : 2026-12-08 15:14:06
+================================================================================
+
+--- RAW EXECUTION OUTPUT (REPRESENTATIVE FAIL RUN) ---
+[GROUP 1/1] org.java_websocket.client.ConnectBlockingTest -> [test_ConnectBlockingCleanup]
+  -> Run=1, Failures=1 (1282 ms)
+  -> FAIL [test_ConnectBlockingCleanup(org.java_websocket.client.ConnectBlockingTest)]: test timed out after 1000 milliseconds
+org.junit.runners.model.TestTimedOutException: test timed out after 1000 milliseconds
+	at java.base@11.0.33.1/java.io.FileInputStream.open0(Native Method)
+	at java.base@11.0.33.1/java.io.FileInputStream.open(FileInputStream.java:219)
+	at java.base@11.0.33.1/java.io.FileInputStream.<init>(FileInputStream.java:157)
+	at java.base@11.0.33.1/jdk.internal.loader.URLClassPath$FileLoader$1.getInputStream(URLClassPath.java:1264)
+	at java.base@11.0.33.1/jdk.internal.loader.Resource.cachedInputStream(Resource.java:77)
+	at java.base@11.0.33.1/jdk.internal.loader.Resource.getByteBuffer(Resource.java:161)
+	at java.base@11.0.33.1/jdk.internal.loader.BuiltinClassLoader.defineClass(BuiltinClassLoader.java:791)
+	at java.base@11.0.33.1/jdk.internal.loader.BuiltinClassLoader.findClassOnClassPathOrNull(BuiltinClassLoader.java:698)
+	at java.base@11.0.33.1/jdk.internal.loader.BuiltinClassLoader.loadClassOrNull(BuiltinClassLoader.java:621)
+	at java.base@11.0.33.1/jdk.internal.loader.BuiltinClassLoader.loadClass(BuiltinClassLoader.java:579)
+	at java.base@11.0.33.1/jdk.internal.loader.ClassLoaders$AppClassLoader.loadClass(ClassLoaders.java:178)
+	at java.base@11.0.33.1/java.lang.ClassLoader.loadClass(ClassLoader.java:527)
+	at app//org.java_websocket.client.WebSocketClient.<init>(WebSocketClient.java:220)
+	at app//org.java_websocket.client.WebSocketClient.<init>(WebSocketClient.java:171)
+	at app//org.java_websocket.client.WebSocketClient.<init>(WebSocketClient.java:159)
+	at app//org.java_websocket.client.ConnectBlockingTest$2.<init>(ConnectBlockingTest.java:44)
+	at app//org.java_websocket.client.ConnectBlockingTest.test_ConnectBlockingCleanup(ConnectBlockingTest.java:44)
+	at java.base@11.0.33.1/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+	at java.base@11.0.33.1/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:62)
+	at java.base@11.0.33.1/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+	at java.base@11.0.33.1/java.lang.reflect.Method.invoke(Method.java:566)
+	at app//org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+	at app//org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+	at app//org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+	at app//org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+	at app//org.junit.internal.runners.statements.FailOnTimeout$CallableStatement.call(FailOnTimeout.java:288)
+	at app//org.junit.internal.runners.statements.FailOnTimeout$CallableStatement.call(FailOnTimeout.java:282)
+	at java.base@11.0.33.1/java.util.concurrent.FutureTask.run(FutureTask.java:264)
+	at java.base@11.0.33.1/java.lang.Thread.run(Thread.java:829)

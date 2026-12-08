@@ -1,0 +1,19 @@
+{
+  "test_id": "AW_04",
+  "project_name": "cat",
+  "sha_detected": "c4715a6aa6403af4c017b9180f9a3322afda9434",
+  "jdk_version": "8",
+  "category_ours": "Async-Wait",
+  "polluter_fqn": "",
+  "victim_fqn": "com.dianping.cat.message.context.MessageIdFactoryTest#testGivenDomainInParallel",
+  "repro_mode": "normal_timing",
+  "idle_runs": 3,
+  "idle_pass": 0,
+  "repro_runs": 5,
+  "iso_pass": 0,
+  "repro_fail": 5,
+  "avg_sec": 2.497,
+  "confirmed": true,
+  "log_file": "logs/repro/AW_04_fail.log",
+  "timestamp": "2026-12-08T15:25:44"
+}

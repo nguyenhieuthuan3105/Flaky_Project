@@ -1,0 +1,40 @@
+﻿commit 7d627711d173a7e18bce15bb312a42303d450aae
+Author: swj20010308 <swj20010308@outlook.com>
+Date:   Tue Dec 2 13:31:21 2025 -0600
+
+    Add cleaners to reset RrdBackendFactory
+
+diff --git a/src/test/java/org/rrd4j/core/RrdBerkleyDbTest.java b/src/test/java/org/rrd4j/core/RrdBerkleyDbTest.java
+index 1c5a1f8..e659d6f 100644
+--- a/src/test/java/org/rrd4j/core/RrdBerkleyDbTest.java
++++ b/src/test/java/org/rrd4j/core/RrdBerkleyDbTest.java
+@@ -11,7 +11,9 @@ import java.net.URI;
+ import java.net.URISyntaxException;
+ import java.util.Date;
+ 
++import org.junit.AfterClass;
+ import org.junit.Assert;
++import org.junit.BeforeClass;
+ import org.junit.Rule;
+ import org.junit.Test;
+ import org.junit.rules.TemporaryFolder;
+@@ -26,6 +28,19 @@ public class RrdBerkleyDbTest {
+     @Rule
+     public TemporaryFolder testFolder = new TemporaryFolder();
+ 
++    static private RrdBackendFactory previousBackend;
++
++    @BeforeClass
++    public static void setBackendBefore() {
++        previousBackend = RrdBackendFactory.getDefaultFactory();
++        RrdBackendFactory.setActiveFactories(new RrdRandomAccessFileBackendFactory());
++    }
++
++    @AfterClass
++    public static void setBackendAfter() {
++        RrdBackendFactory.setActiveFactories(previousBackend);
++    }
++
+     @Test
+     public void test1() throws IOException, URISyntaxException {
+         String javaVersion = System.getProperty("java.version");

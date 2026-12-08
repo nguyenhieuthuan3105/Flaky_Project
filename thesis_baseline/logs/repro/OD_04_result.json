@@ -1,0 +1,19 @@
+{
+  "test_id": "OD_04",
+  "project_name": "marine-api",
+  "sha_detected": "af0003847db9ba822f67d4f1dceb8de3fe63250a",
+  "jdk_version": "8",
+  "category_ours": "OD-Victim",
+  "polluter_fqn": "net.sf.marineapi.nmea.parser.SentenceFactoryTest#testRegisterParserWithAlternativeBeginChar",
+  "victim_fqn": "net.sf.marineapi.ais.event.AbstractAISMessageListenerTest#testBasicListenerWithUnexpectedMessage",
+  "repro_mode": "order_polluter",
+  "iso_runs": 5,
+  "iso_pass": 5,
+  "iso_avg_sec": 0.587,
+  "repro_runs": 5,
+  "repro_fail": 5,
+  "repro_avg_sec": 0.632,
+  "confirmed": true,
+  "log_file": "logs/repro/OD_04_fail.log",
+  "timestamp": "2026-12-08T14:40:40"
+}

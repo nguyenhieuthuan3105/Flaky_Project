@@ -1,0 +1,30 @@
+﻿commit b5b80bc2e8868e2cf0358e487e177668a8654a65
+Author: OrDTesters <44483852+OrDTesters@users.noreply.github.com>
+Date:   Fri Jan 10 14:50:58 2020 -0600
+
+    Resetting the SentenceFactory instance for later tests (#109)
+
+diff --git a/src/test/java/net/sf/marineapi/nmea/parser/SentenceFactoryTest.java b/src/test/java/net/sf/marineapi/nmea/parser/SentenceFactoryTest.java
+index e885723..72f54ac 100644
+--- a/src/test/java/net/sf/marineapi/nmea/parser/SentenceFactoryTest.java
++++ b/src/test/java/net/sf/marineapi/nmea/parser/SentenceFactoryTest.java
+@@ -17,6 +17,7 @@ import net.sf.marineapi.test.util.FOOParser;
+ import net.sf.marineapi.test.util.FOOSentence;
+ import net.sf.marineapi.test.util.VDMParser;
+ 
++import org.junit.After;
+ import org.junit.Before;
+ import org.junit.Test;
+ 
+@@ -35,6 +36,11 @@ public class SentenceFactoryTest {
+ 		instance.reset();
+ 	}
+ 
++	@After
++	public void tearDown() throws Exception {
++		instance.reset();
++	}
++
+ 	/**
+ 	 * Test method for
+ 	 * {@link net.sf.marineapi.nmea.parser.SentenceFactory#createParser(java.lang.String)}

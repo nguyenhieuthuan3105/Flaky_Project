@@ -183,6 +183,39 @@ Do thư mục `repos/` và `data/raw/idoft/` được loại khỏi Git trong [`
    ```
    Nếu mọi bài đều in `confirmed=True`, môi trường đã sẵn sàng 100% để làm việc tiếp hoặc thêm bài benchmark mới.
 
+### 3.2. Trình tái hiện tự động & Giả lập tải CI kiểu Shaker (`scripts/reproduce_benchmark.py`)
+
+[`scripts/reproduce_benchmark.py`](scripts/reproduce_benchmark.py) là công cụ trung tâm để **chạy lại, kiểm chứng và xuất log chuẩn** cho toàn bộ tập benchmark trong [`data/benchmark_od_aw.csv`](data/benchmark_od_aw.csv).
+
+#### Các lệnh chạy mẫu (từ thư mục gốc `thesis_baseline/`):
+```powershell
+# Chạy tái hiện 1 bài cụ thể (VD: OD_01 hoặc AW_01)
+python .\scripts\reproduce_benchmark.py --test-id OD_01
+python .\scripts\reproduce_benchmark.py --test-id AW_01 --repro-runs 5
+
+# Chạy tái hiện toàn bộ các bài đã chốt trong data/benchmark_od_aw.csv
+python .\scripts\reproduce_benchmark.py --all --iso-runs 5 --repro-runs 5
+```
+
+#### Giải thích các tham số dòng lệnh:
+| Tham số | Bắt buộc? | Ý nghĩa |
+| :--- | :---: | :--- |
+| `--test-id <ID>` | 1 trong 2 | Chỉ chạy đúng 1 bài test có mã `test_id` tương ứng trong `data/benchmark_od_aw.csv` (VD: `OD_03`, `AW_01`). |
+| `--all` | 1 trong 2 | Chạy lần lượt toàn bộ các bài trong `data/benchmark_od_aw.csv`. |
+| `--iso-runs <N>` | Không *(mặc định `5`)* | Số lần chạy độc lập (Isolation Run) cho nhánh `OD-Victim`. |
+| `--repro-runs <N>` | Không *(mặc định `5`)* | Số lần chạy kích hoạt lỗi (cặp `Polluter -> Victim` với OD, hoặc chạy lặp/ép tải với Async-Wait). |
+
+#### Cơ chế hoạt động theo từng `repro_mode` trong `data/benchmark_od_aw.csv`:
+| `repro_mode` | Áp dụng cho | Cơ chế thực thi bên trong `reproduce_benchmark.py` |
+| :--- | :---: | :--- |
+| `order_polluter` | `OD-Victim` | 1. Tự chọn đúng JDK (`jdk_version`) và đọc `target/cp.txt`.<br>2. Chạy độc lập `Victim` `iso_runs` lần qua `OrderedJUnit4Runner` (yêu cầu PASS 100%).<br>3. Chạy cặp `Polluter -> Victim` trong cùng 1 JVM `repro_runs` lần (yêu cầu FAIL). |
+| `cpu_stress_core0_<N>` | `Async-Wait` *(nhạy tải CPU)* | **Giả lập tải CI kiểu Shaker (ICSME 2020) không cần Docker:**<br>1. Chạy 3 lần ở trạng thái máy rảnh (*Idle*) để chứng minh bài test không phải bug cứng.<br>2. Sinh `<N>` tiến trình đốt CPU (VD: `cpu_stress_core0_2` = 2 tiến trình) và dùng Windows API `SetProcessAffinityMask` **ghim cả `<N>` tiến trình tải lẫn JVM chạy test vào chung 1 nhân CPU duy nhất (Core 0)** để kích hoạt race condition / timeout giống môi trường CI runner giới hạn vCPU.<br>3. Tự động dọn sạch toàn bộ tiến trình tải trong khối `finally` ngay khi chạy xong và có timeout chống treo deadlock (`10s`/lần). |
+| `normal_timing` | `Async-Wait` *(hardcoded timeout)* | Chạy độc lập không cần ép tải (dành cho các bài có timeout quá ngắn như `pool.awaitTermination(2000ms)` vốn tự nổ `AssertionError` với số lượng kết quả ngẫu nhiên khác nhau ở mỗi lần chạy). |
+
+#### Đầu ra tự động được sinh ra tại `logs/repro/`:
+* **`logs/repro/<test_id>_fail.log`**: File log đọc trực tiếp cho người review/GVHD, luôn có khối tiêu đề chuẩn ở đầu file (`TEST_ID`, `PROJECT`, `CATEGORY`, `POLLUTER`, `VICTIM`, `EXECUTION_ORDER`, `ISOLATION_RESULT`/`IDLE_RESULT`, `REPRO_RESULT`, `PR_GROUND_TRUTH`, `TIMESTAMP`) theo sau bởi stacktrace gốc sạch sẽ.
+* **`logs/repro/<test_id>_result.json`**: File JSON có cấu trúc (chứa `confirmed`, `iso_pass`, `repro_fail`, `avg_sec`, `repro_mode`...) phục vụ script tổng hợp bảng biểu và so sánh đối chứng ở Giai đoạn 2–4.
+
 ---
 
 ## 4. Khâu 1 — Lọc từ IDoFT & Xác định đúng 2 loại lỗi (`OD-Victim` và `Async Wait`)
