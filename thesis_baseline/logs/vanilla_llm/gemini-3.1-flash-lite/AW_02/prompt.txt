@@ -1,0 +1,162 @@
+The following Java JUnit test file contains a flaky test `org.java_websocket.issues.Issue661Test#testIssue`.
+When executed, it failed with the following error:
+```
+[WebSocketSelector-16] ERROR org.java_websocket.server.WebSocketServer - Shutdown due to fatal error
+java.net.BindException: Address already in use: bind
+	at java.base/sun.nio.ch.Net.bind0(Native Method)
+	at java.base/sun.nio.ch.Net.bind(Net.java:459)
+	at java.base/sun.nio.ch.Net.bind(Net.java:448)
+	at java.base/sun.nio.ch.ServerSocketChannelImpl.bind(ServerSocketChannelImpl.java:227)
+	at java.base/sun.nio.ch.ServerSocketAdaptor.bind(ServerSocketAdaptor.java:80)
+	at org.java_websocket.server.WebSocketServer.doSetupSelectorAndServerThread(WebSocketServer.java:586)
+	at org.java_websocket.server.WebSocketServer.run(WebSocketServer.java:383)
+	at java.base/java.lang.Thread.run(Thread.java:829)
+WebSocketWorker-12
+    at java.base@11.0.33.1/jdk.internal.misc.Unsafe.park(Native Method)
+    at java.base@11.0.33.1/java.util.concurrent.locks.LockSupport.park(LockSupport.java:194)
+    at java.base@11.0.33.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(AbstractQueuedSynchronizer.java:2081)
+    at java.base@11.0.33.1/java.util.concurrent.LinkedBlockingQueue.take(LinkedBlockingQueue.java:433)
+    at app//org.java_websocket.server.WebSocketServer$WebSocketWorker.run(WebSocketServer.java:1103)
+WebSocketSelector-13
+    at java.base@11.0.33.1/sun.nio.ch.WindowsSelectorImpl$SubSelector.poll0(Native Method)
+    at java.base@11.0.33.1/sun.nio.ch.WindowsSelectorImpl$SubSelector.poll(WindowsSelectorImpl.java:357)
+    at java.base@11.0.33.1/sun.nio.ch.WindowsSelectorImpl.doSelect(WindowsSelectorImpl.java:182)
+    at java.base@11.0.33.1/sun.nio.ch.SelectorImpl.lockAndDoSelect(SelectorImpl.java:124)
+    at java.base@11.0.33.1/sun.nio.ch.SelectorImpl.select(SelectorImpl.java:136)
+    at app//org.java_websocket.server.WebSocketServer.run(WebSocketServer.java:395)
+    at java.base@11.0.33.1/java.lang.Thread.run(Thread.java:829)
+connectionLostChecker-1
+```
+
+Here is the complete original Java test file:
+```java
+/*
+ * Copyright (c) 2010-2020 Nathan Rajlich
+ *
+ *  Permission is hereby granted, free of charge, to any person
+ *  obtaining a copy of this software and associated documentation
+ *  files (the "Software"), to deal in the Software without
+ *  restriction, including without limitation the rights to use,
+ *  copy, modify, merge, publish, distribute, sublicense, and/or sell
+ *  copies of the Software, and to permit persons to whom the
+ *  Software is furnished to do so, subject to the following
+ *  conditions:
+ *
+ *  The above copyright notice and this permission notice shall be
+ *  included in all copies or substantial portions of the Software.
+ *
+ *  THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+ *  EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES
+ *  OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+ *  NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT
+ *  HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+ *  WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+ *  FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
+ *  OTHER DEALINGS IN THE SOFTWARE.
+ */
+
+package org.java_websocket.issues;
+
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.fail;
+
+import java.net.BindException;
+import java.net.InetSocketAddress;
+import java.util.concurrent.CountDownLatch;
+import org.java_websocket.WebSocket;
+import org.java_websocket.handshake.ClientHandshake;
+import org.java_websocket.server.WebSocketServer;
+import org.java_websocket.util.SocketUtil;
+import org.java_websocket.util.ThreadCheck;
+import org.junit.Rule;
+import org.junit.Test;
+
+public class Issue661Test {
+
+  @Rule
+  public ThreadCheck zombies = new ThreadCheck();
+
+  private CountDownLatch countServerDownLatch = new CountDownLatch(1);
+
+  private boolean wasError = false;
+  private boolean wasBindException = false;
+
+  @Test(timeout = 2000)
+  public void testIssue() throws Exception {
+    int port = SocketUtil.getAvailablePort();
+    WebSocketServer server0 = new WebSocketServer(new InetSocketAddress(port)) {
+      @Override
+      public void onOpen(WebSocket conn, ClientHandshake handshake) {
+        fail("There should be no onOpen");
+      }
+
+      @Override
+      public void onClose(WebSocket conn, int code, String reason, boolean remote) {
+        fail("There should be no onClose");
+      }
+
+      @Override
+      public void onMessage(WebSocket conn, String message) {
+        fail("There should be no onMessage");
+      }
+
+      @Override
+      public void onError(WebSocket conn, Exception ex) {
+        fail("There should be no onError!");
+      }
+
+      @Override
+      public void onStart() {
+        countServerDownLatch.countDown();
+      }
+    };
+    server0.start();
+    try {
+      countServerDownLatch.await();
+    } catch (InterruptedException e) {
+      //
+    }
+    WebSocketServer server1 = new WebSocketServer(new InetSocketAddress(port)) {
+      @Override
+      public void onOpen(WebSocket conn, ClientHandshake handshake) {
+        fail("There should be no onOpen");
+      }
+
+      @Override
+      public void onClose(WebSocket conn, int code, String reason, boolean remote) {
+        fail("There should be no onClose");
+      }
+
+      @Override
+      public void onMessage(WebSocket conn, String message) {
+        fail("There should be no onMessage");
+      }
+
+      @Override
+      public void onError(WebSocket conn, Exception ex) {
+        if (ex instanceof BindException) {
+          wasBindException = true;
+        } else {
+          wasError = true;
+        }
+      }
+
+      @Override
+      public void onStart() {
+        fail("There should be no onStart!");
+      }
+    };
+    server1.start();
+    Thread.sleep(1000);
+    server1.stop();
+    server0.stop();
+    Thread.sleep(100);
+    assertFalse("There was an unexpected exception!", wasError);
+    assertTrue("There was no bind exception!", wasBindException);
+  }
+}
+
+```
+
+Please fix the flakiness in this test file. Return ONLY the complete, compilable fixed Java test file inside a single ```java ... ``` code block, with no extra explanation.

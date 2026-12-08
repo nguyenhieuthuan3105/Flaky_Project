@@ -2,7 +2,8 @@
 
 > **Tên đề tài (đã chốt với GVHD):** *LLM-Guided Automated Repair of Flaky Tests with Semantic Constraints*  
 > *(Tự động sửa Flaky Test bằng LLM với các ràng buộc ngữ nghĩa)*  
-> **Cập nhật sau buổi trao đổi với Thầy Quang (28/11):** Đã bỏ hoàn toàn thuật ngữ sai "cây vi phân", sửa lại Flowchart tách bạch **Hiện tượng (`NOD`)** và **Nguyên nhân (`Async Wait`)**, và bổ sung lộ trình chạy **Baseline tối thiểu** sớm.
+> **Cập nhật sau buổi trao đổi với Thầy Quang (28/11):** Đã bỏ hoàn toàn thuật ngữ sai "cây vi phân", sửa lại Flowchart tách bạch **Hiện tượng (`NOD`)** và **Nguyên nhân (`Async Wait`)**, và bổ sung lộ trình chạy **Baseline tối thiểu** sớm.  
+> **Cập nhật tiến độ thực thi (08/12/2026):** ✅ Đã hoàn thành **100% Giai đoạn 1 MVP + Baseline tối thiểu B0 (`gemini-3.1-flash-lite`)** trên **10/10 bài benchmark chạy thật** (**6 `OD-Victim` + 4 `Async-Wait`** trên 5 dự án Java) — kết quả: `Compile 100%`, `Raw Pass@20 = 60%`, nhưng `OD xuyên class = 0/3 (0%)` và `Clean Success thực sự chỉ 2/10 (20%)` do lỗi gian lận xóa assert/fail & bơm timeout (`reports/stage1_benchmark_report.md`). Sẵn sàng báo cáo Thầy Quang và bước sang Giai đoạn 2!
 
 ---
 
@@ -77,17 +78,15 @@ flowchart TD
 
 > **Nguyên tắc:** Làm cuốn chiếu để **có ngay Baseline tối thiểu chạy thật được báo cáo Thầy sớm nhất** (trả lời câu *"Em chạy được baseline tối thiểu gì chưa nhỉ?"*), sau đó mới nâng cấp dần AST Guardrail và Mutation Testing.
 
-### Giai đoạn 1: Dựng Benchmark chuẩn & Tái hiện lỗi thật *(Ưu tiên làm ngay)*
-* **Nguồn dữ liệu:** Kéo bản mới nhất từ repo sống của UIUC:
-  ```powershell
-  git clone --depth 1 https://github.com/TestingResearchIllinois/idoft.git
-  ```
-  *(Tránh dùng bản cũ 2023 và hạn chế data leakage với LLM).*
-* **Lọc tập Benchmark:** Từ `idoft/pr-data.csv` (Java Maven), lọc lấy **15–30 bài test** thỏa mãn:
-  * Chia đều 2 nhóm: **`OD` / `OD-Vic`** (Order Dependency) và **`NOD`** (lọc kỹ các PR có bản sửa liên quan đến async wait / timing).
-  * Có `Status == Accepted` (có sẵn PR sửa của lập trình viên trên GitHub làm Ground Truth để tính CodeBLEU).
-  * Thuộc các repo Java nhẹ, biên dịch được bằng Maven (JDK 8/11 hoặc Docker `maven:3.8.8-eclipse-temurin-11`) và **tái hiện được lỗi flaky thật trên máy**.
-* **Đầu ra Giai đoạn 1:** File `benchmark_od_aw.csv` (15–30 bài chạy thật được) + script chạy tái hiện lỗi cho từng bài.
+### Giai đoạn 1: Dựng Benchmark chuẩn & Tái hiện lỗi thật *(✅ ĐÃ ĐẠT MỐC 1 MVP: 10/10 bài chạy thật — 08/12/2026)*
+* **Nguồn dữ liệu (✅ Đã xong):** Đã kéo bản mới nhất từ repo sống của UIUC (`TestingResearchIllinois/idoft`, **8.075 dòng** trong `pr-data.csv`) và viết script tự động lọc [`scripts/filter_idoft.py`](thesis_baseline/scripts/filter_idoft.py) xuất báo cáo phễu lọc tĩnh (`267` ứng viên `OD/OD-Vic` trên 40 repo nhẹ; `61` ứng viên `NOD` có PR/Fix trên 14 repo nhẹ).
+* **Lọc & Tái hiện Benchmark (✅ Đạt 10/10 bài MVP trên 5 dự án Java):**
+  * **6 bài `OD-Victim`:** `tbsalling/aismessages` (`OD_01`–`02`, intra-class static `Mockery`), `ktuukkan/marine-api` (`OD_03`–`04`, cross-class Singleton `SentenceFactory`), `rrd4j/rrd4j` (`OD_05` `System.setProperty`, `OD_06` cross-class `RrdBackendFactory` — PR fix **12/2025**).
+  * **4 bài `Async-Wait`:** `TooTallNate/Java-WebSocket` (`AW_01` **PR #1518 merge 05/12/2026**, `AW_02` `Thread.sleep` + zombie threads — tái hiện bằng kỹ thuật ép tải Core-0 kiểu **Shaker**), `dianping/cat` (`AW_03`–`04`, 100-thread `pool.awaitTermination(2000ms)`).
+* **Đầu ra Giai đoạn 1 đã hoàn thiện tại `thesis_baseline/`:**
+  * ✅ [`data/benchmark_od_aw.csv`](thesis_baseline/data/benchmark_od_aw.csv) (10 bài MVP) + Ground Truth (`data/ground_truth/`) + 20 file log/JSON tái hiện chuẩn (`logs/repro/`).
+  * ✅ Bộ 5 công cụ tự động: `use-jdk.ps1`, `filter_idoft.py`, `OrderedJUnit4Runner.java`, `reproduce_benchmark.py` (tích hợp Shaker Core-0), `sync_repos.py`, cùng `.gitignore` và tài liệu [`running_guiding.md`](thesis_baseline/running_guiding.md).
+  * ⏳ *Còn lại (Mốc 2 mở rộng tùy chọn):* Bổ sung thêm 5–10 bài nữa (lên 15–20+ bài) sau khi chạy xong Pilot Baseline tối thiểu báo cáo Thầy.
 
 ### Giai đoạn 2: Chạy Baseline tối thiểu & Module Phân loại động
 * **Phần A — Hoàn thiện Module Phát hiện & Phân loại động (Bước 1 → Bước 3 trong Flowchart):**

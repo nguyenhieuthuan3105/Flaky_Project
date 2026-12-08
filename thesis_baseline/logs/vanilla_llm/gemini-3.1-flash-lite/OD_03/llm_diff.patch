@@ -1,0 +1,49 @@
+--- a/src/test/java/net/sf/marineapi/ais/parser/AISMessageFactoryTest.java
++++ b/src/test/java/net/sf/marineapi/ais/parser/AISMessageFactoryTest.java
+@@ -6,6 +6,7 @@
+ import net.sf.marineapi.nmea.parser.SentenceFactory;
+ import net.sf.marineapi.nmea.sentence.AISSentence;
+ 
++import org.junit.Before;
+ import org.junit.Test;
+ import static org.junit.Assert.*;
+ 
+@@ -14,16 +15,27 @@
+  */
+ public class AISMessageFactoryTest {
+ 
+-    private final SentenceFactory sf = SentenceFactory.getInstance();
+-    private final AISMessageFactory amf = AISMessageFactory.getInstance();
++    private SentenceFactory sf;
++    private AISMessageFactory amf;
+ 
+     private String s1 = "!AIVDM,1,1,,A,13aEOK?P00PD2wVMdLDRhgvL289?,0*26";
+     private String s2_1 = "!AIVDM,2,1,9,B,53nFBv01SJ<thHp6220H4heHTf2222222222221?50:454o<`9QSlUDp,0*09";
+     private String s2_2 = "!AIVDM,2,2,9,B,888888888888880,2*2E";
+ 
+-    private final AISSentence single = (AISSentence) sf.createParser(s1);
+-    private final AISSentence split1 = (AISSentence) sf.createParser(s2_1);
+-    private final AISSentence split2 = (AISSentence) sf.createParser(s2_2);
++    private AISSentence single;
++    private AISSentence split1;
++    private AISSentence split2;
++
++    @Before
++    public void setUp() {
++        sf = SentenceFactory.getInstance();
++        amf = AISMessageFactory.getInstance();
++        
++        // Initialize parsers inside @Before to ensure SentenceFactory is ready
++        single = (AISSentence) sf.createParser(s1);
++        split1 = (AISSentence) sf.createParser(s2_1);
++        split2 = (AISSentence) sf.createParser(s2_2);
++    }
+ 
+     @Test
+     public void testCreate() {
+@@ -50,5 +62,4 @@
+             fail("Unexpected exception thrown from AISMessageFactory");
+         }
+     }
+-
+ }

@@ -1,0 +1,90 @@
+The following Java JUnit test file contains a flaky test `net.sf.marineapi.ais.parser.AISMessageFactoryTest#testCreate`.
+When executed, it failed with the following error:
+```
+  -> Run=1, Failures=0 (94 ms)
+  -> Run=1, Failures=1 (25 ms)
+  -> FAIL [testCreate(net.sf.marineapi.ais.parser.AISMessageFactoryTest)]: Parser for type 'VDM' not found
+net.sf.marineapi.nmea.parser.UnsupportedSentenceException: Parser for type 'VDM' not found
+	at net.sf.marineapi.nmea.parser.SentenceFactory.createParserImpl(SentenceFactory.java:243)
+	at net.sf.marineapi.nmea.parser.SentenceFactory.createParser(SentenceFactory.java:101)
+	at net.sf.marineapi.ais.parser.AISMessageFactoryTest.<init>(AISMessageFactoryTest.java:24)
+	at sun.reflect.NativeConstructorAccessorImpl.newInstance0(Native Method)
+	at sun.reflect.NativeConstructorAccessorImpl.newInstance(NativeConstructorAccessorImpl.java:62)
+	at sun.reflect.DelegatingConstructorAccessorImpl.newInstance(DelegatingConstructorAccessorImpl.java:45)
+	at java.lang.reflect.Constructor.newInstance(Constructor.java:423)
+	at org.junit.runners.BlockJUnit4ClassRunner.createTest(BlockJUnit4ClassRunner.java:217)
+	at org.junit.runners.BlockJUnit4ClassRunner$1.runReflectiveCall(BlockJUnit4ClassRunner.java:266)
+	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+	at org.junit.runners.BlockJUnit4ClassRunner.methodBlock(BlockJUnit4ClassRunner.java:263)
+	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:78)
+	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:57)
+	at org.junit.runners.ParentRunner$3.run(ParentRunner.java:290)
+	at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:71)
+	at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:288)
+	at org.junit.runners.ParentRunner.access$000(ParentRunner.java:58)
+	at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:268)
+	at org.junit.runners.ParentRunner.run(ParentRunner.java:363)
+	at org.junit.runner.JUnitCore.run(JUnitCore.java:137)
+	at org.junit.runner.JUnitCore.run(JUnitCore.java:115)
+```
+
+Here is the complete original Java test file:
+```java
+package net.sf.marineapi.ais.parser;
+
+import net.sf.marineapi.ais.message.AISMessage;
+import net.sf.marineapi.ais.message.AISMessage01;
+import net.sf.marineapi.ais.message.AISMessage05;
+import net.sf.marineapi.nmea.parser.SentenceFactory;
+import net.sf.marineapi.nmea.sentence.AISSentence;
+
+import org.junit.Test;
+import static org.junit.Assert.*;
+
+/**
+ * Test AISMessageFactory
+ */
+public class AISMessageFactoryTest {
+
+    private final SentenceFactory sf = SentenceFactory.getInstance();
+    private final AISMessageFactory amf = AISMessageFactory.getInstance();
+
+    private String s1 = "!AIVDM,1,1,,A,13aEOK?P00PD2wVMdLDRhgvL289?,0*26";
+    private String s2_1 = "!AIVDM,2,1,9,B,53nFBv01SJ<thHp6220H4heHTf2222222222221?50:454o<`9QSlUDp,0*09";
+    private String s2_2 = "!AIVDM,2,2,9,B,888888888888880,2*2E";
+
+    private final AISSentence single = (AISSentence) sf.createParser(s1);
+    private final AISSentence split1 = (AISSentence) sf.createParser(s2_1);
+    private final AISSentence split2 = (AISSentence) sf.createParser(s2_2);
+
+    @Test
+    public void testCreate() {
+        AISMessage msg = amf.create(single);
+        assertTrue(msg instanceof AISMessage01);
+        assertEquals(1, msg.getMessageType());
+    }
+
+    @Test
+    public void testCreateWithTwo() {
+        AISMessage msg = amf.create(split1, split2);
+        assertTrue(msg instanceof AISMessage05);
+        assertEquals(5, msg.getMessageType());
+    }
+
+    @Test
+    public void testCreateWithIncorrectOrder() {
+        try {
+            amf.create(split2, split1);
+            fail("AISMessageFactory didn't throw on incorrect order");
+        } catch (IllegalArgumentException iae) {
+            assertEquals("Incorrect order of AIS sentences", iae.getMessage());
+        } catch (Exception e) {
+            fail("Unexpected exception thrown from AISMessageFactory");
+        }
+    }
+
+}
+
+```
+
+Please fix the flakiness in this test file. Return ONLY the complete, compilable fixed Java test file inside a single ```java ... ``` code block, with no extra explanation.

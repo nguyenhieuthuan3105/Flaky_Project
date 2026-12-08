@@ -1,0 +1,79 @@
+--- a/src/test/java/org/rrd4j/graph/FontTest.java
++++ b/src/test/java/org/rrd4j/graph/FontTest.java
+@@ -25,6 +25,9 @@
+         System.clearProperty(PROPERTYFONTSURL);
+         System.clearProperty(PROPERTYFONTPLAIN);
+         System.clearProperty(PROPERTYFONTBOLD);
++        System.clearProperty(PROPERTYFONTPLAINURL);
++        System.clearProperty(PROPERTYFONTBOLDURL);
++        RrdGraphConstants.FontConstructor.refreshConf();
+     }
+ 
+     private Font loadFont(String path) throws FontFormatException, IOException {
+@@ -33,13 +36,20 @@
+         }
+     }
+ 
++    private void assertFontEquals(Font expected, Font actual) {
++        Assert.assertEquals("Font family mismatch", expected.getFamily(), actual.getFamily());
++        Assert.assertEquals("Font name mismatch", expected.getName(), actual.getName());
++        Assert.assertEquals("Font style mismatch", expected.getStyle(), actual.getStyle());
++        Assert.assertEquals("Font size mismatch", expected.getSize(), actual.getSize());
++    }
++
+     @Test
+     public void testClean() throws FontFormatException, IOException {
+         RrdGraphConstants.FontConstructor.refreshConf();
+         Font plain = RrdGraphConstants.FontConstructor.getFont(Font.PLAIN, 10);
+         Font bold = RrdGraphConstants.FontConstructor.getFont(Font.BOLD, 10);
+-        Assert.assertEquals(loadFont("/DejaVuSansMono.ttf").deriveFont((float)10), plain);
+-        Assert.assertEquals(loadFont("/DejaVuSansMono-Bold.ttf").deriveFont((float)10), bold);
++        assertFontEquals(loadFont("/DejaVuSansMono.ttf").deriveFont((float)10), plain);
++        assertFontEquals(loadFont("/DejaVuSansMono-Bold.ttf").deriveFont((float)10), bold);
+     }
+ 
+     @Test
+@@ -48,8 +58,8 @@
+         RrdGraphConstants.FontConstructor.refreshConf();
+         Font plain = RrdGraphConstants.FontConstructor.getFont(Font.PLAIN, 10);
+         Font bold = RrdGraphConstants.FontConstructor.getFont(Font.BOLD, 10);
+-        Assert.assertEquals(loadFont("/Cousine/Cousine-Regular.ttf").deriveFont((float)10), plain);
+-        Assert.assertEquals(loadFont("/Cousine/Cousine-Bold.ttf").deriveFont((float)10), bold);
++        assertFontEquals(loadFont("/Cousine/Cousine-Regular.ttf").deriveFont((float)10), plain);
++        assertFontEquals(loadFont("/Cousine/Cousine-Bold.ttf").deriveFont((float)10), bold);
+     }
+ 
+     @Test
+@@ -58,8 +68,8 @@
+         RrdGraphConstants.FontConstructor.refreshConf();
+         Font plain = RrdGraphConstants.FontConstructor.getFont(Font.PLAIN, 10);
+         Font bold = RrdGraphConstants.FontConstructor.getFont(Font.BOLD, 10);
+-        Assert.assertEquals(loadFont("/Cousine/Cousine-Regular.ttf").deriveFont((float)10), plain);
+-        Assert.assertEquals(loadFont("/Cousine/Cousine-Bold.ttf").deriveFont((float)10), bold);
++        assertFontEquals(loadFont("/Cousine/Cousine-Regular.ttf").deriveFont((float)10), plain);
++        assertFontEquals(loadFont("/Cousine/Cousine-Bold.ttf").deriveFont((float)10), bold);
+     }
+ 
+    @Test
+@@ -69,8 +79,8 @@
+         RrdGraphConstants.FontConstructor.refreshConf();
+         Font plain = RrdGraphConstants.FontConstructor.getFont(Font.PLAIN, 10);
+         Font bold = RrdGraphConstants.FontConstructor.getFont(Font.BOLD, 10);
+-        Assert.assertEquals(loadFont("/Cousine/Cousine-Regular.ttf").deriveFont((float)10), plain);
+-        Assert.assertEquals(loadFont("/Cousine/Cousine-Bold.ttf").deriveFont((float)10), bold);
++        assertFontEquals(loadFont("/Cousine/Cousine-Regular.ttf").deriveFont((float)10), plain);
++        assertFontEquals(loadFont("/Cousine/Cousine-Bold.ttf").deriveFont((float)10), bold);
+     }
+ 
+    @Test
+@@ -80,8 +90,8 @@
+        RrdGraphConstants.FontConstructor.refreshConf();
+        Font plain = RrdGraphConstants.FontConstructor.getFont(Font.PLAIN, 10);
+        Font bold = RrdGraphConstants.FontConstructor.getFont(Font.BOLD, 10);
+-       Assert.assertEquals(loadFont("/Cousine/Cousine-Regular.ttf").deriveFont((float)10), plain);
+-       Assert.assertEquals(loadFont("/Cousine/Cousine-Bold.ttf").deriveFont((float)10), bold);
++       assertFontEquals(loadFont("/Cousine/Cousine-Regular.ttf").deriveFont((float)10), plain);
++       assertFontEquals(loadFont("/Cousine/Cousine-Bold.ttf").deriveFont((float)10), bold);
+    }
+ 
+ }

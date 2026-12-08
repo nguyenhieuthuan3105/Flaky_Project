@@ -1,0 +1,10 @@
+{
+  "model": "gemini-3.1-flash-lite",
+  "temperature": 0.0,
+  "latency_sec": 8.187,
+  "prompt_tokens": 2116,
+  "output_tokens": 1369,
+  "total_tokens": 3485,
+  "cheating_flags": [],
+  "timestamp": "2026-12-08T16:04:44"
+}

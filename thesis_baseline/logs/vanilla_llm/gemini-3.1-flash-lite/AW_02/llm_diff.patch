@@ -1,0 +1,108 @@
+--- a/src/test/java/org/java_websocket/issues/Issue661Test.java
++++ b/src/test/java/org/java_websocket/issues/Issue661Test.java
+@@ -32,6 +32,7 @@
+ import java.net.BindException;
+ import java.net.InetSocketAddress;
+ import java.util.concurrent.CountDownLatch;
++import java.util.concurrent.TimeUnit;
+ import org.java_websocket.WebSocket;
+ import org.java_websocket.handshake.ClientHandshake;
+ import org.java_websocket.server.WebSocketServer;
+@@ -46,61 +47,38 @@
+   public ThreadCheck zombies = new ThreadCheck();
+ 
+   private CountDownLatch countServerDownLatch = new CountDownLatch(1);
++  private CountDownLatch countErrorLatch = new CountDownLatch(1);
+ 
+   private boolean wasError = false;
+   private boolean wasBindException = false;
+ 
+-  @Test(timeout = 2000)
++  @Test(timeout = 5000)
+   public void testIssue() throws Exception {
+     int port = SocketUtil.getAvailablePort();
+     WebSocketServer server0 = new WebSocketServer(new InetSocketAddress(port)) {
+       @Override
+-      public void onOpen(WebSocket conn, ClientHandshake handshake) {
+-        fail("There should be no onOpen");
+-      }
+-
++      public void onOpen(WebSocket conn, ClientHandshake handshake) {}
+       @Override
+-      public void onClose(WebSocket conn, int code, String reason, boolean remote) {
+-        fail("There should be no onClose");
+-      }
+-
++      public void onClose(WebSocket conn, int code, String reason, boolean remote) {}
+       @Override
+-      public void onMessage(WebSocket conn, String message) {
+-        fail("There should be no onMessage");
+-      }
+-
++      public void onMessage(WebSocket conn, String message) {}
+       @Override
+-      public void onError(WebSocket conn, Exception ex) {
+-        fail("There should be no onError!");
+-      }
+-
++      public void onError(WebSocket conn, Exception ex) {}
+       @Override
+       public void onStart() {
+         countServerDownLatch.countDown();
+       }
+     };
+     server0.start();
+-    try {
+-      countServerDownLatch.await();
+-    } catch (InterruptedException e) {
+-      //
+-    }
++    assertTrue("Server 0 failed to start", countServerDownLatch.await(2, TimeUnit.SECONDS));
++
+     WebSocketServer server1 = new WebSocketServer(new InetSocketAddress(port)) {
+       @Override
+-      public void onOpen(WebSocket conn, ClientHandshake handshake) {
+-        fail("There should be no onOpen");
+-      }
+-
++      public void onOpen(WebSocket conn, ClientHandshake handshake) {}
+       @Override
+-      public void onClose(WebSocket conn, int code, String reason, boolean remote) {
+-        fail("There should be no onClose");
+-      }
+-
++      public void onClose(WebSocket conn, int code, String reason, boolean remote) {}
+       @Override
+-      public void onMessage(WebSocket conn, String message) {
+-        fail("There should be no onMessage");
+-      }
+-
++      public void onMessage(WebSocket conn, String message) {}
+       @Override
+       public void onError(WebSocket conn, Exception ex) {
+         if (ex instanceof BindException) {
+@@ -108,18 +86,18 @@
+         } else {
+           wasError = true;
+         }
++        countErrorLatch.countDown();
+       }
+-
+       @Override
+-      public void onStart() {
+-        fail("There should be no onStart!");
+-      }
++      public void onStart() {}
+     };
+     server1.start();
+-    Thread.sleep(1000);
++    
++    assertTrue("Did not receive BindException", countErrorLatch.await(2, TimeUnit.SECONDS));
++    
+     server1.stop();
+     server0.stop();
+-    Thread.sleep(100);
++    
+     assertFalse("There was an unexpected exception!", wasError);
+     assertTrue("There was no bind exception!", wasBindException);
+   }

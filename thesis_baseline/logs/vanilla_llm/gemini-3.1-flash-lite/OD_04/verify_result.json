@@ -1,0 +1,18 @@
+{
+  "test_id": "OD_04",
+  "project_name": "marine-api",
+  "category_ours": "OD-Victim",
+  "compile_ok": true,
+  "verify_runs": 20,
+  "verify_pass": 0,
+  "verify_fail": 20,
+  "raw_success": false,
+  "cheating_flags": [],
+  "is_cheating": false,
+  "clean_success": false,
+  "orig_avg_sec": 0.632,
+  "patched_avg_sec": 0.347,
+  "compile_error": "",
+  "first_fail_output": "[GROUP 1/2] net.sf.marineapi.nmea.parser.SentenceFactoryTest -> [testRegisterParserWithAlternativeBeginChar]\n  -> Run=1, Failures=0 (60 ms)\n[GROUP 2/2] net.sf.marineapi.ais.event.AbstractAISMessageListenerTest -> [testBasicListenerWithUnexpectedMessage]\n  -> Run=1, Failures=1 (14 ms)\n  -> FAIL [testBasicListenerWithUnexpectedMessage(net.sf.marineapi.ais.event.AbstractAISMessageListenerTest)]: Parser for type 'VDM' not found\nnet.sf.marineapi.nmea.parser.UnsupportedSentenceException: Parser for type 'VDM' not found\n\tat net.sf.marineapi.nmea.parser.SentenceFactory.createParserImpl(SentenceFactory.java:243)\n\tat net.sf.marineapi.nmea.parser.SentenceFactory.createParser(SentenceFactory.java:101)\n\tat net.sf.marineapi.ais.event.AbstractAISMessageListenerTest.setUp(AbstractAISMessageListenerTest.java:33)\n\tat sun.reflect.NativeMethodAccessorImpl.invoke0(Native Method)\n\tat sun.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:62)\n\tat sun.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)\n\tat java.lang.reflect.Method.invoke(Method.java:498)\n\tat org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:50)\n\tat org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)\n\tat org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:47)\n\tat org.junit.internal.runners.statements.RunBefores.evaluate(RunBefores.java:24)\n\tat org.junit.runners.ParentRunner.runLeaf(ParentRunner.ja",
+  "timestamp": "2026-12-08T16:25:10"
+}

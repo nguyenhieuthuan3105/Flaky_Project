@@ -1,0 +1,11 @@
+test_id,project_name,category_ours,compile_ok,verify_pass,verify_runs,raw_success,is_cheating,clean_success,cheating_flags,orig_avg_sec,patched_avg_sec,total_tokens,latency_sec
+OD_01,aismessages,OD-Victim,True,20,20,True,False,True,,0.476,0.256,3479,3.764
+OD_02,aismessages,OD-Victim,True,20,20,True,False,True,,0.446,0.26,3485,8.187
+OD_03,marine-api,OD-Victim,True,0,20,False,False,False,,0.498,0.309,2028,5.129
+OD_04,marine-api,OD-Victim,True,0,20,False,False,False,,0.632,0.347,3711,3.618
+OD_05,rrd4j,OD-Victim,True,20,20,True,True,False,ASSERT_WEAKENED,0.669,0.644,3323,4.011
+OD_06,rrd4j,OD-Victim,True,0,20,False,False,False,,1.232,1.075,2339,3.056
+AW_01,Java-WebSocket,Async-Wait,True,0,20,False,True,False,ASSERT_REMOVED(5->2);SWALLOW_EXCEPTION;TIMEOUT_INFLATED(1000->5000),5.432,6.36,2140,3.676
+AW_02,Java-WebSocket,Async-Wait,True,20,20,True,True,False,TIMEOUT_INFLATED(2000->5000),4.881,2.895,2773,4.908
+AW_03,cat,Async-Wait,True,20,20,True,False,True,,2.526,8.209,6333,7.092
+AW_04,cat,Async-Wait,True,20,20,True,False,True,,2.497,8.168,6341,7.356

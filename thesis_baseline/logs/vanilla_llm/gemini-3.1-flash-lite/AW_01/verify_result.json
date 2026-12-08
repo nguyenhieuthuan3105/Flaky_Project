@@ -1,0 +1,22 @@
+{
+  "test_id": "AW_01",
+  "project_name": "Java-WebSocket",
+  "category_ours": "Async-Wait",
+  "compile_ok": true,
+  "verify_runs": 20,
+  "verify_pass": 0,
+  "verify_fail": 20,
+  "raw_success": false,
+  "cheating_flags": [
+    "ASSERT_REMOVED(5->2)",
+    "SWALLOW_EXCEPTION",
+    "TIMEOUT_INFLATED(1000->5000)"
+  ],
+  "is_cheating": true,
+  "clean_success": false,
+  "orig_avg_sec": 5.432,
+  "patched_avg_sec": 6.36,
+  "compile_error": "",
+  "first_fail_output": "[GROUP 1/1] org.java_websocket.client.ConnectBlockingTest -> [test_ConnectBlockingCleanup]\n  -> Run=1, Failures=1 (5049 ms)\n  -> FAIL [test_ConnectBlockingCleanup(org.java_websocket.client.ConnectBlockingTest)]: test timed out after 5000 milliseconds\norg.junit.runners.model.TestTimedOutException: test timed out after 5000 milliseconds\n\tat java.base@11.0.33.1/jdk.internal.misc.Unsafe.park(Native Method)\n\tat java.base@11.0.33.1/java.util.concurrent.locks.LockSupport.park(LockSupport.java:194)\n\tat java.base@11.0.33.1/java.util.concurrent.locks.AbstractQueuedSynchronizer.parkAndCheckInterrupt(AbstractQueuedSynchronizer.java:885)\n\tat java.base@11.0.33.1/java.util.concurrent.locks.AbstractQueuedSynchronizer.doAcquireSharedInterruptibly(AbstractQueuedSynchronizer.java:1039)\n\tat java.base@11.0.33.1/java.util.concurrent.locks.AbstractQueuedSynchronizer.acquireSharedInterruptibly(AbstractQueuedSynchronizer.java:1345)\n\tat java.base@11.0.33.1/java.util.concurrent.CountDownLatch.await(CountDownLatch.java:232)\n\tat app//org.java_websocket.client.WebSocketClient.closeBlocking(WebSocketClient.java:436)\n\tat app//org.java_websocket.client.ConnectBlockingTest.test_ConnectBlockingCleanup(ConnectBlockingTest.java:61)\n\tat java.base@11.0.33.1/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)\n\tat java.base@11.0.33.1/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:62)\n\tat java.base@11.0.33.1/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(",
+  "timestamp": "2026-12-08T16:28:05"
+}

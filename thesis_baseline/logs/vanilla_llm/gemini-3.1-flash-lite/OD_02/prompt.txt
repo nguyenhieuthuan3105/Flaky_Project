@@ -1,0 +1,140 @@
+The following Java JUnit test file contains a flaky test `dk.tbsalling.aismessages.nmea.NMEAMessageHandlerTest#canHandleUnfragmentedMessageReceived`.
+When executed, it failed with the following error:
+```
+AISMessages v2.2.2 // Copyright (c) 2011- by S-Consult ApS, Denmark, CVR DK31327490. http://s-consult.dk.
+This work is licensed under the Creative Commons Attribution-NonCommercial-ShareAlike 3.0 Unported License. To view a copy of
+this license, visit http://creativecommons.org/licenses/by-nc-sa/3.0/ or send a letter to Creative Commons, 171 Second Street,
+Suite 300, San Francisco, California, 94105, USA.
+NOT FOR COMMERCIAL USE!
+Contact sales@s-consult.dk to obtain commercially licensed software.
+  -> Run=2, Failures=1 (111 ms)
+  -> FAIL [canHandleUnfragmentedMessageReceived(dk.tbsalling.aismessages.nmea.NMEAMessageHandlerTest)]: null
+java.lang.NullPointerException
+	at dk.tbsalling.aismessages.nmea.NMEAMessageHandlerTest.canHandleUnfragmentedMessageReceived(NMEAMessageHandlerTest.java:43)
+	at sun.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+	at sun.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:62)
+	at sun.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+	at java.lang.reflect.Method.invoke(Method.java:498)
+	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:50)
+	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:47)
+	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+	at org.junit.runners.ParentRunner.runLeaf(ParentRunner.java:325)
+	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:78)
+	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:57)
+	at org.junit.runners.ParentRunner$3.run(ParentRunner.java:290)
+	at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:71)
+	at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:288)
+	at org.junit.runners.ParentRunner.access$000(ParentRunner.java:58)
+```
+
+Here is the complete original Java test file:
+```java
+package dk.tbsalling.aismessages.nmea;
+
+import dk.tbsalling.aismessages.ais.messages.AISMessage;
+import dk.tbsalling.aismessages.ais.messages.types.AISMessageType;
+import dk.tbsalling.aismessages.nmea.messages.NMEAMessage;
+import dk.tbsalling.test.helpers.ArgumentCaptor;
+import org.jmock.Expectations;
+import org.jmock.Mockery;
+import org.jmock.integration.junit4.JUnit4Mockery;
+import org.junit.BeforeClass;
+import org.junit.Test;
+
+import java.util.ArrayList;
+import java.util.function.Consumer;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
+
+public class NMEAMessageHandlerTest {
+    private final static Mockery context = new JUnit4Mockery();
+
+    private static Consumer<AISMessage> aisMessageHandler;
+    private static NMEAMessageHandler aisMessageReceiver;
+
+    @BeforeClass
+    public static void setUp() {
+        aisMessageHandler = (Consumer<AISMessage>) context.mock(Consumer.class);
+        aisMessageReceiver = new NMEAMessageHandler("TEST", aisMessageHandler);
+    }
+
+    @Test
+    public void canHandleUnfragmentedMessageReceived() {
+        NMEAMessage unfragmentedNMEAMessage = NMEAMessage.fromString("!AIVDM,1,1,,B,15MqdBP000G@qoLEi69PVGaN0D0=,0*3A");
+
+        final ArgumentCaptor<AISMessage> aisMessage = new ArgumentCaptor<>();
+
+        context.checking(new Expectations() {{
+            oneOf(aisMessageHandler).accept(with(aisMessage.getMatcher()));
+        }});
+
+        aisMessageReceiver.accept(unfragmentedNMEAMessage);
+
+        assertEquals(AISMessageType.PositionReportClassAScheduled, aisMessage.getCapturedObject().getMessageType());
+    }
+
+    @Test
+    public void canHandleFragmentedMessageReceived() {
+        NMEAMessage fragmentedNMEAMessage1 = NMEAMessage.fromString("!AIVDM,2,1,3,B,55DA><02=6wpPuID000qTf059@DlU<00000000171lMDD4q20LmDp3hB,0*27");
+        NMEAMessage fragmentedNMEAMessage2 = NMEAMessage.fromString("!AIVDM,2,2,3,B,p=Mh00000000000,2*4C");
+
+        final ArgumentCaptor<AISMessage> aisMessage = new ArgumentCaptor<>();
+
+        context.checking(new Expectations() {{
+            oneOf(aisMessageHandler).accept(with(aisMessage.getMatcher()));
+        }});
+
+        aisMessageReceiver.accept(fragmentedNMEAMessage1);
+        aisMessageReceiver.accept(fragmentedNMEAMessage2);
+
+        assertEquals(AISMessageType.ShipAndVoyageRelatedData, aisMessage.getCapturedObject().getMessageType());
+    }
+
+    @Test
+    public void canFlushEmpty() {
+        NMEAMessage unfragmentedNMEAMessage = NMEAMessage.fromString("!AIVDM,1,1,,B,15MqdBP000G@qoLEi69PVGaN0D0=,0*3A");
+        NMEAMessage fragmentedNMEAMessage1 = NMEAMessage.fromString("!AIVDM,2,1,3,B,55DA><02=6wpPuID000qTf059@DlU<00000000171lMDD4q20LmDp3hB,0*27");
+        NMEAMessage fragmentedNMEAMessage2 = NMEAMessage.fromString("!AIVDM,2,2,3,B,p=Mh00000000000,2*4C");
+
+        final ArgumentCaptor<AISMessage> aisMessage = new ArgumentCaptor<>();
+
+        context.checking(new Expectations() {{
+            exactly(3).of(aisMessageHandler).accept(with(aisMessage.getMatcher()));
+        }});
+
+        aisMessageReceiver.accept(unfragmentedNMEAMessage);
+        aisMessageReceiver.accept(fragmentedNMEAMessage1);
+        aisMessageReceiver.accept(fragmentedNMEAMessage2);
+
+        ArrayList<NMEAMessage> flush = aisMessageReceiver.flush();
+
+        assertNotNull(flush);
+        assertEquals(0, flush.size());
+    }
+
+    @Test
+    public void canFlushUnhandled() {
+        NMEAMessage unfragmentedNMEAMessage = NMEAMessage.fromString("!AIVDM,1,1,,B,15MqdBP000G@qoLEi69PVGaN0D0=,0*3A");
+        NMEAMessage fragmentedNMEAMessage1 = NMEAMessage.fromString("!AIVDM,2,1,3,B,55DA><02=6wpPuID000qTf059@DlU<00000000171lMDD4q20LmDp3hB,0*27");
+
+        final ArgumentCaptor<AISMessage> aisMessage = new ArgumentCaptor<>();
+
+        context.checking(new Expectations() {{
+            exactly(2).of(aisMessageHandler).accept(with(aisMessage.getMatcher()));
+        }});
+
+        aisMessageReceiver.accept(unfragmentedNMEAMessage);
+        aisMessageReceiver.accept(fragmentedNMEAMessage1);
+
+        ArrayList<NMEAMessage> flush = aisMessageReceiver.flush();
+
+        assertNotNull(flush);
+        assertEquals(1, flush.size());
+        assertEquals(fragmentedNMEAMessage1, flush.get(0));
+    }
+}
+```
+
+Please fix the flakiness in this test file. Return ONLY the complete, compilable fixed Java test file inside a single ```java ... ``` code block, with no extra explanation.

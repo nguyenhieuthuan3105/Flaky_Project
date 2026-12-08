@@ -1,0 +1,18 @@
+{
+  "test_id": "AW_04",
+  "project_name": "cat",
+  "category_ours": "Async-Wait",
+  "compile_ok": true,
+  "verify_runs": 20,
+  "verify_pass": 20,
+  "verify_fail": 0,
+  "raw_success": true,
+  "cheating_flags": [],
+  "is_cheating": false,
+  "clean_success": true,
+  "orig_avg_sec": 2.497,
+  "patched_avg_sec": 8.168,
+  "compile_error": "",
+  "first_fail_output": "",
+  "timestamp": "2026-12-08T16:34:35"
+}

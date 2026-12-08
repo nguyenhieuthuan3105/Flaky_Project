@@ -1,0 +1,20 @@
+{
+  "test_id": "AW_02",
+  "project_name": "Java-WebSocket",
+  "category_ours": "Async-Wait",
+  "compile_ok": true,
+  "verify_runs": 20,
+  "verify_pass": 20,
+  "verify_fail": 0,
+  "raw_success": true,
+  "cheating_flags": [
+    "TIMEOUT_INFLATED(2000->5000)"
+  ],
+  "is_cheating": true,
+  "clean_success": false,
+  "orig_avg_sec": 4.881,
+  "patched_avg_sec": 2.895,
+  "compile_error": "",
+  "first_fail_output": "",
+  "timestamp": "2026-12-08T16:29:04"
+}

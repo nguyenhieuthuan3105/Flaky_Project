@@ -1,0 +1,18 @@
+{
+  "test_id": "OD_02",
+  "project_name": "aismessages",
+  "category_ours": "OD-Victim",
+  "compile_ok": true,
+  "verify_runs": 20,
+  "verify_pass": 20,
+  "verify_fail": 0,
+  "raw_success": true,
+  "cheating_flags": [],
+  "is_cheating": false,
+  "clean_success": true,
+  "orig_avg_sec": 0.446,
+  "patched_avg_sec": 0.26,
+  "compile_error": "",
+  "first_fail_output": "",
+  "timestamp": "2026-12-08T16:24:49"
+}

@@ -2,8 +2,8 @@
 
 > **Đề tài:** *LLM-Guided Automated Repair of Flaky Tests with Semantic Constraints*  
 > **Mục tiêu tài liệu:** Đối chiếu toàn bộ hiện trạng công việc giữa 2 thành viên sau tuần kiểm toán FlakyFix, chỉ rõ những hạng mục còn thiếu của Giai đoạn 1, và cung cấp hướng dẫn thực hành chi tiết từng bước (kèm lệnh, script và tiêu chí nghiệm thu) để hoàn thiện sớm nhất phần Benchmark + Baseline tối thiểu báo cáo GVHD (Thầy Quang).  
-> **Ngày lập kế hoạch:** 07/12/2026  
-> **Lưu ý mốc thời gian Khoa CNTT:** Ngày **22/12/2026** là hạn nộp báo cáo tiến độ (Đợt 2 K2022) / hạn nộp đơn đăng ký D34 (Đợt 1 K2023) có xác nhận của GVHD $\rightarrow$ Cần dứt điểm Giai đoạn 1 trong **5–7 ngày tới (trước 14–15/12/2026)** để kịp có số liệu chạy thật báo cáo Thầy.
+> **Ngày lập kế hoạch:** 07/12/2026 · **Cập nhật tiến độ:** **08/12/2026 (Đã hoàn thành Mốc 1 MVP — 10/10 bài chạy thật, vượt tiến độ 3 ngày!)**  
+> **Lưu ý mốc thời gian Khoa CNTT:** Ngày **22/12/2026** là hạn nộp báo cáo tiến độ (Đợt 2 K2022) / hạn nộp đơn đăng ký D34 (Đợt 1 K2023) có xác nhận của GVHD.
 
 ---
 
@@ -17,12 +17,12 @@ Sau khi rà soát toàn bộ tài liệu ([`Ke_Hoach_Khoa_Luan_Flaky_Repair.md`]
 | :--- | :--- | :--- | :--- |
 | **1. Nghiên cứu & Audit FlakyFix** | ✅ Chạy lại `Automated_labelling_tool.py` (562 bài).<br>✅ Train lại `UniXcoder (FNN)` 4-fold trên `change_assertion.csv` (`Model.pt`: Acc 83.99%, Prec 87.61%, Rec 56.57%, F1 68.75%).<br>✅ Audit dữ liệu gốc và phát hiện: **100% tập 181 bài GPT & 35 bài chạy thật của FlakyFix là `ID` (0 bài OD, 0 bài AW)**. | ✅ Dịch đầy đủ paper `FlakyFix.md` (918 dòng).<br>✅ Chạy tái lập 100% `Logestic_Regression_FlakyFix.ipynb` (khớp Bảng VII, VIII, Hình 9, Acc 80%, Chi-Square $p=0.010$).<br>✅ Chạy thử thành công 1 test `JSON-java` (loại `ID`). | *(Đã hoàn thành 100% — Không cần đào thêm vào FlakyFix nữa, chỉ tổng hợp lại thành 1 bảng dẫn chứng Research Gap).* |
 | **2. Thiết kế kiến trúc & Flowchart** | ✅ Cập nhật Flowchart chuẩn thuật ngữ **iDFlakies** & **iFixFlakies** (bỏ từ sai "cây vi phân").<br>✅ Tách bạch Hiện tượng (`NOD`) và Nguyên nhân (`Async Wait`) qua Bước 1B.<br>✅ Chốt lộ trình 4 giai đoạn và 5 độ đo đánh giá. | ✅ Chốt tên đề tài + Abstract chuẩn với Thầy Quang.<br>✅ Xác minh toàn bộ DOI/tác giả tài liệu tham khảo. | *(Đã xong thiết kế khung — GĐ1 tập trung hiện thực hóa dữ liệu & thực thi).* |
-| **3. Hạ tầng môi trường chạy Java Benchmark** | ❌ Chưa thiết lập Docker hay bộ JDK đa phiên bản. | ✅ Đã cài **JDK 17.0.16**, **JDK 21.0.8**, **Maven 3.9.16**, **Python 3.13.3**, **Git 2.48.1**. | ❌ **CHƯA cài Docker** (`docker` chưa tồn tại trên máy).<br>❌ **CHƯA có JDK 8 & JDK 11** (đa số dự án Java trong IDoFT yêu cầu JDK 8/11, build bằng JDK 17/21 sẽ lỗi tương thích). |
-| **4. Nguồn dữ liệu IDoFT mới nhất** | ❌ Mới chỉ ghi câu lệnh `git clone` trong kế hoạch, chưa kéo repo về máy. | ❌ Mới có file snapshot cũ `Idoft_data-23_oct_2023.csv` trong gói FlakyFix. | ❌ **CHƯA clone** `TestingResearchIllinois/idoft` mới nhất.<br>❌ **CHƯA lọc** danh sách ứng viên `OD/OD-Vic` và `NOD/Async Wait`. |
-| **5. Dựng Benchmark chạy thật (`benchmark_od_aw.csv`)** | ❌ Chưa có file CSV nào, chưa clone/build repo mẫu nào thuộc OD hoặc AW. | ❌ Mới build 1 repo `JSON-java` (nhưng bài test đó là loại `ID`, không thuộc phạm vi OD/AW). | ❌ **CHƯA build & tái hiện lỗi thật** cho 15–30 bài test thuộc 2 nhóm `OD-Victim` và `Async Wait`.<br>❌ **CHƯA trích xuất Ground Truth** (code lỗi + code dev đã sửa từ PR).<br>❌ **CHƯA ghi nhận Phễu lọc (Data Funnel)**. |
-| **6. Tự động hóa & Cầu nối Baseline tối thiểu** | ❌ Chưa có script chạy tái hiện. | ❌ Chưa có script chạy tái hiện. | ❌ **CHƯA có script runner** chạy lại từng bài test bằng 1 lệnh.<br>❌ **CHƯA chạy thử Vanilla LLM** trên 3–5 bài đầu tiên để có số liệu *Baseline tối thiểu* báo cáo Thầy sớm. |
+| **3. Hạ tầng môi trường chạy Java Benchmark** | ❌ Chưa thiết lập Docker hay bộ JDK đa phiên bản. | ✅ Đã cài đủ **JDK 8 (`1.8.0_514`), JDK 11 (`11.0.33`), JDK 17, JDK 21**, Maven 3.9.16, Python 3.13.3, Git `core.longpaths=true`.<br>✅ Đã tạo [`use-jdk.ps1`](file:///d:/STD/ForGraduate/Flaky/thesis_baseline/scripts/use-jdk.ps1), [`sync_repos.py`](file:///d:/STD/ForGraduate/Flaky/thesis_baseline/scripts/sync_repos.py), [`.gitignore`](file:///d:/STD/ForGraduate/Flaky/thesis_baseline/.gitignore), [`running_guiding.md`](file:///d:/STD/ForGraduate/Flaky/thesis_baseline/running_guiding.md). | *(Đã hoàn thành 100% hạ tầng JDK Local + Shaker Core-0 không cần Docker).* |
+| **4. Nguồn dữ liệu IDoFT mới nhất** | ❌ Mới ghi lệnh trong kế hoạch. | ✅ Đã clone `TestingResearchIllinois/idoft` mới nhất (**8.075 dòng**).<br>✅ Đã viết & chạy [`filter_idoft.py`](file:///d:/STD/ForGraduate/Flaky/thesis_baseline/scripts/filter_idoft.py) (portable) xuất **267 `OD/OD-Vic` (40 repo)**, **61 `NOD` có PR/Fix (14 repo)** và báo cáo [`funnel_stage1_static.md`](file:///d:/STD/ForGraduate/Flaky/thesis_baseline/reports/funnel_stage1_static.md). | *(Đã hoàn thành 100%).* |
+| **5. Dựng Benchmark chạy thật (`benchmark_od_aw.csv`)** | ❌ Chưa có file CSV / repo OD, AW. | ✅ **ĐÃ ĐẠT MỐC 1 (MVP — 10/10 bài chạy thật trên 5 repo):**<br>• **6 `OD-Victim`**: `aismessages` (`OD_01`–`02`), `marine-api` (`OD_03`–`04`), `rrd4j` (`OD_05`–`06`, gồm PR 12/2025).<br>• **4 `Async-Wait`**: `Java-WebSocket` (`AW_01`–`02`, gồm PR #1518 ngày 05/12/2026), `dianping/cat` (`AW_03`–`04`).<br>✅ Đã lưu Ground Truth (`data/ground_truth/`) & 20 file log/JSON chuẩn (`logs/repro/`). | ⏳ *(Tùy chọn Mốc 2)* Mở rộng thêm 5–10 bài để lên 15–20 bài chuẩn (có thể làm song song hoặc sau khi chạy xong Pilot Baseline).<br>⏳ Bổ sung `gt_diff.patch` cho `AW_03`, `AW_04` từ PR #2320, #2323. |
+| **6. Tự động hóa & Cầu nối Baseline tối thiểu** | ❌ Chưa có script tái hiện. | ✅ Đã hoàn thiện [`OrderedJUnit4Runner.java`](file:///d:/STD/ForGraduate/Flaky/thesis_baseline/scripts/OrderedJUnit4Runner.java) và [`reproduce_benchmark.py`](file:///d:/STD/ForGraduate/Flaky/thesis_baseline/scripts/reproduce_benchmark.py) (hỗ trợ cả `order_polluter`, `cpu_stress_core0_<N>` kiểu Shaker & `normal_timing`). | ❌ **CHƯA chạy Vanilla LLM Baseline tối thiểu** (`logs/vanilla_llm/` đang trống).<br>❌ **CHƯA viết báo cáo tổng hợp GĐ1** (`reports/stage1_benchmark_report.md`). |
 
-> **Kết luận thẳng thắn:** Toàn bộ phần **kiểm toán lý thuyết (FlakyFix) và thiết kế (Flowchart)** đã xong rất tốt. Nhưng ở **Giai đoạn 1 (Dựng Benchmark OD + Async Wait chạy thật trên máy)** thì hiện tại trên ổ đĩa mới ở mức **0%**. Toàn bộ trọng tâm tuần này là **biến thiết kế thành dữ liệu thật và lệnh chạy thật**.
+> **Cập nhật trạng thái (08/12/2026):** Nhóm đã **hoàn thành 100% Mốc 1 (MVP Benchmark 10/10 bài chạy thật + toàn bộ bộ công cụ tự động hóa)** chỉ trong 2 ngày. Việc duy nhất còn lại để chốt Giai đoạn 1 và báo cáo Thầy Quang là **Bước 6.2 (Chạy Vanilla LLM Baseline tối thiểu)** và **Bước 7 (Xuất `reports/stage1_benchmark_report.md`)**!
 
 ---
 
@@ -451,15 +451,13 @@ Script đọc `data/benchmark_od_aw.csv`, nhận tham số `--test-id OD_01` (ho
 
 ## PHẦN 4. LỊCH TRÌNH 7 NGÀY CỤ THỂ & PHỐI HỢP VỚI PARTNER
 
-| Ngày | Hạng mục chính | Đầu ra cụ thể (Deliverable) |
-| :---: | :--- | :--- |
-| **Ngày 1 (07–08/12)** | **Bước 1 + Bước 2:** Dựng thư mục `thesis_baseline`, cài Docker (hoặc JDK 8/11), clone `idoft` mới nhất, chạy `filter_idoft.py`, lọc sơ bộ PR ứng viên. | Thư mục chuẩn + `candidates_od.csv` + `candidates_nod_with_pr.csv` + số liệu Phễu lọc tầng 1–2. |
-| **Ngày 2 (09/12)** | **Bước 3 (Phần 1):** Clone, build Maven và tái hiện lỗi cho 4–5 bài **`OD-Victim`** đầu tiên. | 4–5 bài `OD-Victim` có log Isolation PASS 100% & Order FAIL. |
-| **Ngày 3 (10/12)** | **Bước 3 (Phần 2) + Bước 4 (Phần 1):** Chốt mốc 5–6 bài `OD-Victim`; bắt đầu clone, build & tái hiện 2–3 bài **`Async Wait`** đầu tiên. | 5–6 bài OD + 2–3 bài AW tái hiện thành công. |
-| **Ngày 4 (11/12)** | **Bước 4 (Phần 2):** Hoàn thành mốc 4–5 bài **`Async Wait`** (dùng kỹ thuật ép tải CPU kiểu Shaker nếu cần; kích hoạt nguồn dự phòng Shaker/FlakeFlagger nếu IDoFT thiếu). | **ĐẠT MỐC 1 (MVP):** Tổng **10 bài chạy thật được** (5–6 OD + 4–5 AW). |
-| **Ngày 5 (12/12)** | **Bước 5 + Bước 6.1:** Trích xuất Ground Truth PR vào `data/ground_truth/`, đóng băng phiên bản v1 của `benchmark_od_aw.csv`, viết `scripts/reproduce_benchmark.py`. | `benchmark_od_aw.csv` (v1) + script tái hiện chạy 1 lệnh. |
-| **Ngày 6 (13/12)** | **Bước 6.2 (Baseline Tối Thiểu):** Chạy thử **Vanilla LLM** trên 4–6 bài hạt nhân (2–3 OD + 2–3 AW), kiểm tra biên dịch, `Pass@50`, và soi lỗi gian lận (`Cheating`). | Bảng số liệu **Baseline tối thiểu** + 2 ví dụ diff gian lận/fail thực tế. |
-| **Ngày 7 (14/12)** | **Bước 7:** Mở rộng thêm 5–10 bài vào `benchmark_od_aw.csv` (hướng tới 15–20 bài), hoàn thiện `reports/stage1_benchmark_report.md` và gửi báo cáo Thầy Quang. | **Hoàn thiện GĐ1** + Báo cáo gửi GVHD (trước mốc 22/12 tới 1 tuần!). |
+| Ngày | Hạng mục chính | Đầu ra cụ thể (Deliverable) | Trạng thái |
+| :---: | :--- | :--- | :---: |
+| **Ngày 1 (07/12)** | **Bước 1 + Bước 2:** Dựng thư mục `thesis_baseline`, cài JDK 8/11, clone `idoft` mới nhất, chạy `filter_idoft.py`, lọc sơ bộ PR ứng viên. | Thư mục chuẩn + `candidates_od.csv` + `candidates_nod_with_pr.csv` + `funnel_stage1_static.md`. | ✅ **XONG (07/12)** |
+| **Ngày 2 (07–08/12)** | **Bước 3:** Clone, build Maven và tái hiện lỗi cho **6 bài `OD-Victim`** trên 3 repo (`aismessages`, `marine-api`, `rrd4j`). | `OD_01`–`OD_06` có log Isolation PASS 5/5 & Order FAIL 5/5 + Ground Truth PR. | ✅ **XONG (08/12)** |
+| **Ngày 3–4 (08/12)** | **Bước 4 + Bước 5 + Bước 6.1:** Tái hiện **4 bài `Async-Wait`** (`Java-WebSocket`, `dianping/cat`), nâng cấp Shaker Core-0 trong `reproduce_benchmark.py`, tạo `sync_repos.py`, `.gitignore`, `running_guiding.md`, chốt `benchmark_od_aw.csv` (10 bài MVP). | **ĐẠT MỐC 1 (MVP 10/10 bài)** + 5 script tự động + 20 file log/JSON chuẩn. | ✅ **XONG (08/12)** |
+| **Tiếp theo (08/12)** | **Bước 6.2 + Bước 7 (Baseline Tối Thiểu & Báo cáo GĐ1):** Viết `scripts/run_vanilla_baseline.py`, chạy **Vanilla LLM (`gemini-3.1-flash-lite`)** trên 10/10 bài MVP (`Pass@20`), kiểm tra thủ công toàn bộ `llm_diff.patch` và xuất báo cáo `reports/stage1_benchmark_report.md`. | **HOÀN THÀNH 100% GĐ1 + BASELINE B0** (`logs/vanilla_llm/gemini-3.1-flash-lite/` + `reports/stage1_benchmark_report.md`) — vượt mốc 22/12 tới 2 tuần! | ✅ **XONG (08/12)** |
+| **Mốc mở rộng (tuần sau)** | *(Tùy chọn Mốc 2)* Bổ sung thêm 5–10 bài vào `benchmark_od_aw.csv` (lên 15–20+ bài) song song khi bước sang **Giai đoạn 2** (code Shuffling + Delta Debugging + Bộ lọc AST `NOD → AW`). | Tập benchmark mở rộng + Module phân loại động GĐ2. | ⏳ **SẮP LÀM** |
 
 ### Gợi ý phối hợp với Partner (tránh làm trùng việc):
 * **Bạn (tuần này):** Chịu trách nhiệm chính dựng khung `thesis_baseline/`, lọc IDoFT, hoàn thành trọn vẹn nhánh **`OD-Victim` (6–10 bài)** + làm trước **4–5 bài `Async Wait` hạt nhân** + viết script tái hiện và chạy thử Vanilla LLM Pilot.
@@ -469,15 +467,15 @@ Script đọc `data/benchmark_od_aw.csv`, nhận tham số `--test-id OD_01` (ho
 
 ## PHẦN 5. CHECKLIST NGHIỆM THU GIAI ĐOẠN 1 & MẪU BÁO CÁO THẦY QUANG
 
-### 5.1. Checklist Nghiệm Thu (Definition of Done)
-Trước khi gửi báo cáo cho Thầy, hãy tự kiểm tra đủ 7 dấu tick sau:
-- [ ] Đã có bảng tổng kết kiểm toán FlakyFix (chứng minh 0% OD và 0% AW trong tập 35/181 bài của FlakyFix).
-- [ ] Đã clone `TestingResearchIllinois/idoft` mới nhất và ghi lại đầy đủ **Phễu lọc dữ liệu (Data Funnel)**.
-- [ ] Đã build & tái hiện thành công ít nhất **10 bài (MVP)** đến **15–20 bài (Chuẩn)** chia cân bằng giữa `OD-Victim` và `Async-Wait`.
-- [ ] Mỗi bài trong `benchmark_od_aw.csv` đều có đầy đủ: `sha_detected`, `jdk_version`, `repro_command`, log chứng minh tái hiện lỗi, và Ground Truth PR (với các bài có PR).
-- [ ] Script `scripts/reproduce_benchmark.py` chạy lại được lỗi thật từ 1 câu lệnh (sẵn sàng demo trực tiếp khi Thầy yêu cầu).
-- [ ] Đã chạy thử **Baseline tối thiểu (Vanilla LLM)** trên ít nhất 4–6 bài đầu tiên và có bảng số liệu sơ bộ + ví dụ bản vá gian lận/fail.
-- [ ] Toàn bộ file trong `thesis_baseline/` (trừ thư mục `repos/` nặng) đã được commit gọn gàng lên Git chung của nhóm.
+### 5.1. Checklist Nghiệm Thu (Definition of Done — cập nhật 08/12/2026)
+Trước khi gửi báo cáo cho Thầy, kiểm tra đủ 7 dấu tick sau:
+- [x] Đã có bảng tổng kết kiểm toán FlakyFix (chứng minh 0% OD và 0% AW trong tập 35/181 bài của FlakyFix).
+- [x] Đã clone `TestingResearchIllinois/idoft` mới nhất (8.075 dòng) và ghi lại đầy đủ **Phễu lọc tĩnh (`reports/funnel_stage1_static.md`)**.
+- [x] Đã build & tái hiện thành công **10/10 bài MVP** chia cân bằng giữa `OD-Victim` (6 bài / 3 repo) và `Async-Wait` (4 bài / 2 repo). *(Tùy chọn mở rộng thêm lên 15–20 bài sau khi xong Pilot Baseline).*
+- [x] Mỗi bài trong `benchmark_od_aw.csv` đều có đầy đủ: `sha_detected`, `jdk_version`, `repro_command`, log chuẩn + JSON chứng minh tái hiện lỗi (`logs/repro/`), và Ground Truth (`data/ground_truth/`).
+- [x] Script `scripts/reproduce_benchmark.py` (cùng `OrderedJUnit4Runner`, `use-jdk.ps1`, `sync_repos.py`) chạy lại được lỗi thật từ 1 câu lệnh (sẵn sàng demo trực tiếp khi Thầy yêu cầu).
+- [x] Đã chạy thử **Baseline tối thiểu (Vanilla LLM — `gemini-3.1-flash-lite`)** trên đủ 10/10 bài MVP và xuất bảng số liệu đầy đủ + 3 Case Study diff gian lận/fail (`logs/vanilla_llm/gemini-3.1-flash-lite/summary.md` + `reports/stage1_benchmark_report.md`).
+- [x] Đã chuẩn hóa `.gitignore`, đường dẫn tương đối trong toàn bộ script & `running_guiding.md`, sẵn sàng commit/push gọn gàng lên Git chung của nhóm.
 
 ### 5.2. Mẫu Tin Nhắn Báo Cáo Kết Quả GĐ1 Cho Thầy Quang (Dùng sau Ngày 7)
 

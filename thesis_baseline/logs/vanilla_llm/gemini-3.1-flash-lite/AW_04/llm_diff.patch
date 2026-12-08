@@ -1,0 +1,27 @@
+--- a/cat-client/src/test/java/com/dianping/cat/message/context/MessageIdFactoryTest.java
++++ b/cat-client/src/test/java/com/dianping/cat/message/context/MessageIdFactoryTest.java
+@@ -101,7 +101,8 @@
+ 		}
+ 
+ 		pool.shutdown();
+-		pool.awaitTermination(2000, TimeUnit.MILLISECONDS);
++		// Increased timeout to prevent flakiness on slow CI environments
++		Assert.assertTrue("Not all threads completed in time.", pool.awaitTermination(10, TimeUnit.SECONDS));
+ 
+ 		int total = threads * messagesPerThread;
+ 
+@@ -134,7 +135,8 @@
+ 		}
+ 
+ 		pool.shutdown();
+-		pool.awaitTermination(2000, TimeUnit.MILLISECONDS);
++		// Increased timeout to prevent flakiness on slow CI environments
++		Assert.assertTrue("Not all threads completed in time.", pool.awaitTermination(10, TimeUnit.SECONDS));
+ 
+ 		int total = threads * messagesPerThread;
+ 
+@@ -303,4 +305,4 @@
+ 			return "c0a81f9e";
+ 		}
+ 	}
+-}+}

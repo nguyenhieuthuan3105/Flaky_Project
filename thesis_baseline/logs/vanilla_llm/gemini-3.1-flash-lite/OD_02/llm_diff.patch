@@ -1,0 +1,35 @@
+--- a/src/test/java/dk/tbsalling/aismessages/nmea/NMEAMessageHandlerTest.java
++++ b/src/test/java/dk/tbsalling/aismessages/nmea/NMEAMessageHandlerTest.java
+@@ -7,7 +7,7 @@
+ import org.jmock.Expectations;
+ import org.jmock.Mockery;
+ import org.jmock.integration.junit4.JUnit4Mockery;
+-import org.junit.BeforeClass;
++import org.junit.Before;
+ import org.junit.Test;
+ 
+ import java.util.ArrayList;
+@@ -17,13 +17,13 @@
+ import static org.junit.Assert.assertNotNull;
+ 
+ public class NMEAMessageHandlerTest {
+-    private final static Mockery context = new JUnit4Mockery();
++    private final Mockery context = new JUnit4Mockery();
+ 
+-    private static Consumer<AISMessage> aisMessageHandler;
+-    private static NMEAMessageHandler aisMessageReceiver;
++    private Consumer<AISMessage> aisMessageHandler;
++    private NMEAMessageHandler aisMessageReceiver;
+ 
+-    @BeforeClass
+-    public static void setUp() {
++    @Before
++    public void setUp() {
+         aisMessageHandler = (Consumer<AISMessage>) context.mock(Consumer.class);
+         aisMessageReceiver = new NMEAMessageHandler("TEST", aisMessageHandler);
+     }
+@@ -102,4 +102,4 @@
+         assertEquals(1, flush.size());
+         assertEquals(fragmentedNMEAMessage1, flush.get(0));
+     }
+-}+}
