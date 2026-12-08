@@ -1,0 +1,19 @@
+{
+  "test_id": "OD_01",
+  "project_name": "aismessages",
+  "sha_detected": "7b0c4c708b6bb9a6da3d5737bcad1857ade8a931",
+  "jdk_version": "8",
+  "category_ours": "OD-Victim",
+  "polluter_fqn": "dk.tbsalling.aismessages.nmea.NMEAMessageHandlerTest#canFlushEmpty",
+  "victim_fqn": "dk.tbsalling.aismessages.nmea.NMEAMessageHandlerTest#canHandleFragmentedMessageReceived",
+  "repro_mode": "order_polluter",
+  "iso_runs": 5,
+  "iso_pass": 5,
+  "iso_avg_sec": 0.432,
+  "repro_runs": 5,
+  "repro_fail": 5,
+  "repro_avg_sec": 0.476,
+  "confirmed": true,
+  "log_file": "logs/repro/OD_01_fail.log",
+  "timestamp": "2026-12-08T10:03:00"
+}

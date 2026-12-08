@@ -1,0 +1,42 @@
+# ==============================================================================
+# .gitignore cho thesis_baseline (Toi uu dung luong Git & tranh loi nested .git)
+# ==============================================================================
+
+# 1. Thu muc chua cac repo Java ben ngoai & kho IDoFT goc
+#    Ly do KHONG push truc tiep:
+#    - Moi repo con co thu muc .git rieng -> git add se tao "Gitlink rong" tren GitHub.
+#    - Sau 10-15 repo Java, dung luong se len vai GB.
+#    - Tranh xung dot giay phep ma nguon mo (GPL, CC BY-NC-SA...) khi cong khai sau nay.
+#    -> Partner chi can chay 1 lenh: `python scripts/sync_repos.py` de tu dong clone & checkout dung SHA!
+repos/
+data/raw/idoft/
+
+# 2. Build artifacts Java / Maven / Gradle (rat nang, tu sinh lai duoc)
+**/target/
+**/build/
+**/.gradle/
+*.jar
+*.war
+*.ear
+*.class
+# Giu lai file da bien dich san cua OrderedJUnit4Runner de partner chay duoc ngay khong can javac
+!scripts/OrderedJUnit4Runner*.class
+
+# 3. Python cache & moi truong ao
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# 4. File tam cua IDE & He dieu hanh
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+.DS_Store
+Thumbs.db
+*.tmp
+*.bak

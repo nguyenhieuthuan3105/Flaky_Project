@@ -1,0 +1,50 @@
+================================================================================
+TEST_ID          : OD_01
+PROJECT          : aismessages (SHA: 7b0c4c708b6bb9a6da3d5737bcad1857ade8a931 | JDK: 8)
+CATEGORY         : OD-Victim (mode: order_polluter)
+POLLUTER         : dk.tbsalling.aismessages.nmea.NMEAMessageHandlerTest#canFlushEmpty
+VICTIM           : dk.tbsalling.aismessages.nmea.NMEAMessageHandlerTest#canHandleFragmentedMessageReceived
+EXECUTION_ORDER  : [1] dk.tbsalling.aismessages.nmea.NMEAMessageHandlerTest#canFlushEmpty  --->  [2] dk.tbsalling.aismessages.nmea.NMEAMessageHandlerTest#canHandleFragmentedMessageReceived
+ISOLATION_RESULT : PASS 5/5 (100.0%) | avg=0.432s
+REPRO_RESULT     : FAIL 5/5 (100.0%) | avg=0.476s -> CONFIRMED OD-VICTIM
+PR_GROUND_TRUTH  : https://github.com/tbsalling/aismessages/pull/41
+TIMESTAMP        : 2026-12-08 10:03:00
+================================================================================
+
+--- RAW EXECUTION OUTPUT (REPRESENTATIVE POLLUTER -> VICTIM RUN) ---
+[GROUP 1/1] dk.tbsalling.aismessages.nmea.NMEAMessageHandlerTest -> [canFlushEmpty, canHandleFragmentedMessageReceived]
+
+AISMessages v2.2.2 // Copyright (c) 2011- by S-Consult ApS, Denmark, CVR DK31327490. http://s-consult.dk.
+
+This work is licensed under the Creative Commons Attribution-NonCommercial-ShareAlike 3.0 Unported License. To view a copy of
+this license, visit http://creativecommons.org/licenses/by-nc-sa/3.0/ or send a letter to Creative Commons, 171 Second Street,
+Suite 300, San Francisco, California, 94105, USA.
+
+NOT FOR COMMERCIAL USE!
+Contact sales@s-consult.dk to obtain commercially licensed software.
+
+  -> Run=2, Failures=1 (113 ms)
+  -> FAIL [canHandleFragmentedMessageReceived(dk.tbsalling.aismessages.nmea.NMEAMessageHandlerTest)]: null
+java.lang.NullPointerException
+	at dk.tbsalling.aismessages.nmea.NMEAMessageHandlerTest.canHandleFragmentedMessageReceived(NMEAMessageHandlerTest.java:60)
+	at sun.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+	at sun.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:62)
+	at sun.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+	at java.lang.reflect.Method.invoke(Method.java:498)
+	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:50)
+	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:47)
+	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+	at org.junit.runners.ParentRunner.runLeaf(ParentRunner.java:325)
+	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:78)
+	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:57)
+	at org.junit.runners.ParentRunner$3.run(ParentRunner.java:290)
+	at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:71)
+	at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:288)
+	at org.junit.runners.ParentRunner.access$000(ParentRunner.java:58)
+	at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:268)
+	at org.junit.internal.runners.statements.RunBefores.evaluate(RunBefores.java:26)
+	at org.junit.runners.ParentRunner.run(ParentRunner.java:363)
+	at org.junit.runner.JUnitCore.run(JUnitCore.java:137)
+	at org.junit.runner.JUnitCore.run(JUnitCore.java:115)
+	at OrderedJUnit4Runner.main(OrderedJUnit4Runner.java:89)
